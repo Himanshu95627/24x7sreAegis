@@ -1,7 +1,7 @@
 package aegis.sre.catalog.core.model;
 
 
-import aegis.sre.catalog.domain.model.Product;
+import aegis.sre.catalog.core.domain.model.Product;
 
 import java.math.BigDecimal;
 import java.time.Instant;
