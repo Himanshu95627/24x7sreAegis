@@ -1,4 +1,4 @@
-package aegis.sre.catalog.domain.model;
+package aegis.sre.catalog.core.domain.model;
 
 public enum Currency {
     INR,

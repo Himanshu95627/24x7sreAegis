@@ -2,8 +2,8 @@ package aegis.sre.catalog.core.port;
 
 
 
-import aegis.sre.catalog.domain.model.Product;
-import aegis.sre.catalog.domain.model.ProductId;
+import aegis.sre.catalog.core.domain.model.Product;
+import aegis.sre.catalog.core.domain.model.ProductId;
 
 import java.util.List;
 import java.util.Optional;
