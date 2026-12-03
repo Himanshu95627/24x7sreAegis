@@ -1,6 +1,6 @@
 package aegis.sre.catalog.application.resource;
 
-import aegis.sre.catalog.domain.model.Currency;
+import aegis.sre.catalog.core.domain.model.Currency;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;

@@ -1,7 +1,7 @@
-package aegis.sre.catalog.domain.exception;
+package aegis.sre.catalog.core.domain.exception;
 
 
-import aegis.sre.catalog.domain.model.ProductId;
+import aegis.sre.catalog.core.domain.model.ProductId;
 
 public class ProductNotFoundException extends RuntimeException {
 

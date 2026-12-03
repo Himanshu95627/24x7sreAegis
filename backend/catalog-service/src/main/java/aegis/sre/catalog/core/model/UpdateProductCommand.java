@@ -1,7 +1,7 @@
 package aegis.sre.catalog.core.model;
 
 
-import aegis.sre.catalog.domain.model.Currency;
+import aegis.sre.catalog.core.domain.model.Currency;
 
 import java.math.BigDecimal;
 

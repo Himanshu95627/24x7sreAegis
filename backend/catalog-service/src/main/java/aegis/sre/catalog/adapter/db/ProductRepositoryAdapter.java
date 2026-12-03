@@ -2,9 +2,9 @@ package aegis.sre.catalog.adapter.db;
 
 
 import aegis.sre.catalog.core.port.ProductRepository;
-import aegis.sre.catalog.domain.model.Money;
-import aegis.sre.catalog.domain.model.Product;
-import aegis.sre.catalog.domain.model.ProductId;
+import aegis.sre.catalog.core.domain.model.Money;
+import aegis.sre.catalog.core.domain.model.Product;
+import aegis.sre.catalog.core.domain.model.ProductId;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
