@@ -40,6 +40,7 @@ CREATE TABLE payment_attempts (
     requested_outcome VARCHAR(30) NOT NULL,
 
     provider_reference VARCHAR(255),
+    operation VARCHAR(30) NULL,
 
     failure_reason VARCHAR(1000),
 
