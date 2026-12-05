@@ -34,6 +34,7 @@ public class PaymentAttemptEntity {
     private String failureReason;
 
     @Column(name = "operation")
+    @Enumerated(EnumType.STRING)
     private PaymentOperation operation;
 
     @Column(name = "created_at", nullable = false)
