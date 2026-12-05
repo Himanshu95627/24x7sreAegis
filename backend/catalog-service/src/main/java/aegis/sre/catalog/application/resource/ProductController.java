@@ -24,6 +24,7 @@ import java.util.UUID;
 @RequestMapping("/api/products")
 public class ProductController {
 
+<<<<<<< HEAD
     private final ProductApplicationService productService;
 
     public ProductController(
@@ -99,4 +100,6 @@ public class ProductController {
 
         return ResponseEntity.noContent().build();
     }
+=======
+>>>>>>> 74e61f0fab404e5e5a0af2b2e48fcc5bd6fbd89a
 }

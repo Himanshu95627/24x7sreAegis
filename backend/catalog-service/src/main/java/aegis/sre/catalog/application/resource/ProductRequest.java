@@ -1,6 +1,7 @@
 package aegis.sre.catalog.application.resource;
 
 import aegis.sre.catalog.core.domain.model.Currency;
+import aegis.sre.catalog.core.model.CreateProductCommand;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -33,4 +34,9 @@ public record ProductRequest(
         @Min(value = 0, message = "Stock cannot be negative")
         int stock
 ) {
+        public CreateProductCommand toCreateProductCommand(ProductRequest request){
+                return new CreateProductCommand(
+                        request.name(), request.description(), request.price(),request.currency(), request.stock()
+                );
+        }
 }

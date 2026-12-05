@@ -20,6 +20,8 @@
 
     <modules>
         <module>catalog-service</module>
+        <module>payments-service</module>
+        <module>orders-service</module>
     </modules>
 
     <properties>
