@@ -107,7 +107,7 @@ public final class Payment {
         updatedAt = Instant.now();
 
         PaymentAttempt attempt =
-                PaymentAttempt.initiate(outcome);
+                PaymentAttempt.initiate(outcome,PaymentOperation.AUTHORIZE);
 
         attempts.add(attempt);
 
