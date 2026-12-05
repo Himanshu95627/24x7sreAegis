@@ -2,6 +2,7 @@ package aegis.sre.payments.adapter.db;
 
 
 import aegis.sre.payments.core.domain.models.PaymentAttemptStatus;
+import aegis.sre.payments.core.domain.models.PaymentOperation;
 import aegis.sre.payments.core.domain.models.PaymentProviderOutcome;
 import jakarta.persistence.*;
 
@@ -32,6 +33,9 @@ public class PaymentAttemptEntity {
     @Column(name = "failure_reason")
     private String failureReason;
 
+    @Column(name = "operation")
+    private PaymentOperation operation;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -48,6 +52,7 @@ public class PaymentAttemptEntity {
             PaymentProviderOutcome requestedOutcome,
             String providerReference,
             String failureReason,
+            PaymentOperation operation,
             Instant createdAt,
             Instant updatedAt
     ) {
@@ -57,6 +62,7 @@ public class PaymentAttemptEntity {
         this.requestedOutcome = requestedOutcome;
         this.providerReference = providerReference;
         this.failureReason = failureReason;
+        this.operation = operation;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -92,4 +98,5 @@ public class PaymentAttemptEntity {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+    public PaymentOperation getOperation(){return operation;}
 }

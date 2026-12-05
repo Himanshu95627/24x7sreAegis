@@ -11,7 +11,7 @@ public final class PaymentAttempt {
     private PaymentAttemptStatus status;
     private String providerReference;
     private String failureReason;
-
+    private final PaymentOperation operation;
     private final Instant createdAt;
     private Instant updatedAt;
 
@@ -21,7 +21,7 @@ public final class PaymentAttempt {
             PaymentProviderOutcome requestedOutcome,
             String providerReference,
             String failureReason,
-            Instant createdAt,
+            PaymentOperation operation, Instant createdAt,
             Instant updatedAt
     ) {
         this.id = id;
@@ -29,12 +29,15 @@ public final class PaymentAttempt {
         this.requestedOutcome = requestedOutcome;
         this.providerReference = providerReference;
         this.failureReason = failureReason;
+        this.operation = operation;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
 
+
     public static PaymentAttempt initiate(
-            PaymentProviderOutcome requestedOutcome
+            PaymentProviderOutcome requestedOutcome,
+            PaymentOperation operation
     ) {
         Instant now = Instant.now();
 
@@ -44,6 +47,7 @@ public final class PaymentAttempt {
                 requestedOutcome,
                 null,
                 null,
+                operation,
                 now,
                 now
         );
@@ -66,6 +70,28 @@ public final class PaymentAttempt {
         this.failureReason = reason;
         this.updatedAt = Instant.now();
     }
+
+    public static PaymentAttempt reconstitute(
+            UUID id,
+            PaymentAttemptStatus status,
+            PaymentProviderOutcome requestedOutcome,
+            String providerReference,
+            String failureReason,
+            PaymentOperation operation,
+            Instant createdAt,
+            Instant updatedAt
+    ) {
+        return new PaymentAttempt(
+                id,
+                status,
+                requestedOutcome,
+                providerReference,
+                failureReason,
+                operation, createdAt,
+                updatedAt
+        );
+    }
+
 
     public UUID getId() {
         return id;
@@ -94,4 +120,5 @@ public final class PaymentAttempt {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+    public PaymentOperation getOperation(){return operation;}
 }

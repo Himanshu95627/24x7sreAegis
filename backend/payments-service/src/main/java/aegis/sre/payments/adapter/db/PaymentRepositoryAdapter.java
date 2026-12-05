@@ -58,6 +58,7 @@ public class PaymentRepositoryAdapter
                                         attempt.getRequestedOutcome(),
                                         attempt.getProviderReference(),
                                         attempt.getFailureReason(),
+                                        attempt.getOperation(),
                                         attempt.getCreatedAt(),
                                         attempt.getUpdatedAt()
                                 )
@@ -66,6 +67,22 @@ public class PaymentRepositoryAdapter
 
         return payment;
     }
+
+    private PaymentAttempt attemptToDomain(
+            PaymentAttemptEntity entity
+    ) {
+        return PaymentAttempt.reconstitute(
+                entity.getId(),
+                entity.getStatus(),
+                entity.getRequestedOutcome(),
+                entity.getProviderReference(),
+                entity.getFailureReason(),
+                entity.getOperation(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt()
+        );
+    }
+
 
     @Override
     public Optional<Payment> findById(UUID id) {
@@ -112,29 +129,4 @@ public class PaymentRepositoryAdapter
         );
     }
 
-    private PaymentAttempt attemptToDomain(
-            PaymentAttemptEntity entity
-    ) {
-
-        PaymentAttempt attempt =
-                PaymentAttempt.initiate(
-                        entity.getRequestedOutcome()
-                );
-
-        if (entity.getStatus().name().equals("SUCCESS")) {
-            attempt.markSuccessful(
-                    entity.getProviderReference()
-            );
-        } else if (entity.getStatus().name().equals("TIMEOUT")) {
-            attempt.markTimeout(
-                    entity.getFailureReason()
-            );
-        } else if (entity.getStatus().name().equals("FAILED")) {
-            attempt.markFailed(
-                    entity.getFailureReason()
-            );
-        }
-
-        return attempt;
-    }
 }
