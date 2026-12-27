@@ -2,9 +2,11 @@
 package aegis.sre.orders.resource;
 
 
+import aegis.sre.orders.core.CheckoutService;
+import aegis.sre.orders.core.CheckoutService.OrderLine;
 import aegis.sre.orders.core.OrderApplicationService;
 import aegis.sre.orders.core.domain.models.Order;
-import aegis.sre.orders.core.domain.models.OrderItem;
+import aegis.sre.orders.core.domain.models.PaymentOutcome;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,9 +19,14 @@ import java.util.UUID;
 public class OrderController {
 
     private final OrderApplicationService orderService;
+    private final CheckoutService checkoutService;
 
-    public OrderController(OrderApplicationService orderService) {
+    public OrderController(
+            OrderApplicationService orderService,
+            CheckoutService checkoutService
+    ) {
         this.orderService = orderService;
+        this.checkoutService = checkoutService;
     }
 
     @PostMapping
@@ -27,15 +34,18 @@ public class OrderController {
     public OrderResponse createOrder(
             @Valid @RequestBody CreateOrderRequest request
     ) {
-        List<OrderItem> items = request.items()
+        List<OrderLine> lines = request.items()
                 .stream()
-                .map(this::toDomain)
+                .map(item -> new OrderLine(
+                        item.productId(),
+                        item.quantity()
+                ))
                 .toList();
 
-        Order order = orderService.createOrder(
+        Order order = checkoutService.placeOrder(
                 request.customerId(),
                 request.currency(),
-                items
+                lines
         );
 
         return OrderResponse.from(order);
@@ -73,16 +83,22 @@ public class OrderController {
             @PathVariable UUID orderId
     ) {
         return OrderResponse.from(
-                orderService.cancelOrder(orderId)
+                checkoutService.cancel(orderId)
         );
     }
 
-    private OrderItem toDomain(OrderItemRequest request) {
-        return OrderItem.create(
-                request.productId(),
-                request.productName(),
-                request.quantity(),
-                request.unitPrice()
+    @PostMapping("/{orderId}/payments")
+    public CheckoutResponse payOrder(
+            @PathVariable UUID orderId,
+            @RequestBody(required = false) PayOrderRequest request
+    ) {
+        PaymentOutcome outcome =
+                request == null || request.outcome() == null
+                        ? PaymentOutcome.SUCCESS
+                        : request.outcome();
+
+        return CheckoutResponse.from(
+                checkoutService.pay(orderId, outcome)
         );
     }
 }

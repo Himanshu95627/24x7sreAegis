@@ -122,6 +122,21 @@ public class MockPaymentProvider
         };
     }
 
+    /**
+     * Simulates the dangerous case: the authorization went through and only
+     * the response was lost.
+     */
+    @Override
+    public AuthorizationResult lookupAuthorization(UUID paymentId) {
+        String reference = "MOCK-AUTH-" + paymentId;
+        log.info(
+                "event=PAYMENT_PROVIDER_LOOKUP paymentId={} providerReference={}",
+                paymentId,
+                reference
+        );
+        return new AuthorizationResult(true, false, reference, null);
+    }
+
     @Override
     public void capture(
             String providerReference

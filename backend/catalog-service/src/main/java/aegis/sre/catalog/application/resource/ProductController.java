@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping({"/api/v1/products", "/api/products"})
 public class ProductController {
 
     private final ProductApplicationService productService;
@@ -31,6 +31,7 @@ public class ProductController {
         CreateProductCommand command = new CreateProductCommand(
                 request.name(),
                 request.description(),
+                request.imageUrl(),
                 request.price(),
                 request.currency(),
                 request.stock()
@@ -41,7 +42,7 @@ public class ProductController {
         );
 
         return ResponseEntity
-                .created(URI.create("/api/products/" + response.id()))
+                .created(URI.create("/api/v1/products/" + response.id()))
                 .body(response);
     }
 
@@ -75,6 +76,7 @@ public class ProductController {
         UpdateProductCommand command = new UpdateProductCommand(
                 request.name(),
                 request.description(),
+                request.imageUrl(),
                 request.price(),
                 request.currency(),
                 request.stock()

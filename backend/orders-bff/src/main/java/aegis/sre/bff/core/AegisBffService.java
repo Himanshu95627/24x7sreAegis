@@ -75,6 +75,11 @@ public class AegisBffService {
         return ordersClient.getOrderItems(orderId);
     }
 
+    public JsonNode payOrder(UUID orderId, JsonNode request) {
+        log.info("event=bff.orders.pay orderId={}", orderId);
+        return ordersClient.payOrder(orderId, request);
+    }
+
     public JsonNode cancelOrder(UUID orderId) {
         log.info("event=bff.orders.cancel orderId={}", orderId);
         return ordersClient.cancelOrder(orderId);

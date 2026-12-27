@@ -44,7 +44,7 @@ public class OrderRepositoryAdapter implements OrderRepository {
                 )
         );
 
-        OrderEntity saved = repository.save(entity);
+        OrderEntity saved = repository.saveAndFlush(entity);
 
         return toDomain(saved);
     }

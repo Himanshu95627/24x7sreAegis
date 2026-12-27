@@ -28,3 +28,8 @@ COPY --from=build /workspace/payments-service/target/*.jar /app/app.jar
 # Order Service
 FROM runtime AS orders
 COPY --from=build /workspace/orders-service/target/*.jar /app/app.jar
+
+# Orders BFF
+FROM runtime AS bff
+
+COPY --from=build /workspace/orders-bff/target/*.jar /app/app.jar

@@ -112,11 +112,10 @@ public class Order {
     }
 
     public void cancel() {
-        if (status != OrderStatus.CREATED
-                && status != OrderStatus.PENDING_PAYMENT
-                && status != OrderStatus.PAYMENT_FAILED) {
+        if (status == OrderStatus.PENDING_PAYMENT) {
+            // The customer may already have been charged.
             throw new IllegalStateException(
-                    "Order cannot be cancelled from status " + status
+                    "Order has a payment in progress; retry the payment to resolve it"
             );
         }
 
@@ -131,8 +130,7 @@ public class Order {
 
             case PENDING_PAYMENT ->
                     newStatus == OrderStatus.CONFIRMED
-                    || newStatus == OrderStatus.PAYMENT_FAILED
-                    || newStatus == OrderStatus.CANCELLED;
+                    || newStatus == OrderStatus.PAYMENT_FAILED;
 
             case PAYMENT_FAILED ->
                     newStatus == OrderStatus.PENDING_PAYMENT

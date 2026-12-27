@@ -13,6 +13,7 @@ public final class ProductControllerExt {
         return new CreateProductCommand(
                 request.name(),
                 request.description(),
+                request.imageUrl(),
                 request.price(),
                 request.currency(),
                 request.stock()
@@ -23,6 +24,7 @@ public final class ProductControllerExt {
         return new UpdateProductCommand(
                 request.name(),
                 request.description(),
+                request.imageUrl(),
                 request.price(),
                 request.currency(),
                 request.stock()
@@ -34,6 +36,7 @@ public final class ProductControllerExt {
                 result.id(),
                 result.name(),
                 result.description(),
+                result.imageUrl(),
                 result.price(),
                 result.currency(),
                 result.stock(),

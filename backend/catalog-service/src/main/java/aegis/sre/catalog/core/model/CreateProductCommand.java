@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 public record CreateProductCommand(
         String name,
         String description,
+        String imageUrl,
         BigDecimal price,
         Currency currency,
         int stock

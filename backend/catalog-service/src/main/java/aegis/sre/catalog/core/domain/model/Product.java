@@ -7,15 +7,17 @@ public final class Product {
     private final ProductId id;
     private String name;
     private String description;
+    private String imageUrl;
     private Money price;
     private int stock;
     private final Instant createdAt;
     private Instant updatedAt;
 
-    private Product(ProductId id, String name, String description, Money price, int stock, Instant createdAt, Instant updatedAt) {
+    private Product(ProductId id, String name, String description, String imageUrl, Money price, int stock, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.imageUrl = imageUrl;
         this.price = price;
         this.stock = stock;
         this.createdAt = createdAt;
@@ -26,6 +28,7 @@ public final class Product {
             ProductId id,
             String name,
             String description,
+            String imageUrl,
             Money price,
             int stock,
             Instant createdAt,
@@ -35,6 +38,7 @@ public final class Product {
                 id,
                 name,
                 description,
+                imageUrl,
                 price,
                 stock,
                 createdAt,
@@ -44,6 +48,7 @@ public final class Product {
     public static Product create(
             String name,
             String description,
+            String imageUrl,
             Money price,
             int stock
     ) {
@@ -53,6 +58,7 @@ public final class Product {
                 ProductId.generate(),
                 name,
                 description,
+                imageUrl,
                 price,
                 stock,
                 now,
@@ -64,11 +70,13 @@ public final class Product {
     public void update(
             String name,
             String description,
+            String imageUrl,
             Money price,
             int stock
     ) {
         this.name = validateName(name);
         this.description = description;
+        this.imageUrl = imageUrl;
         this.price = Objects.requireNonNull(price);
         this.stock = validateStock(stock);
         this.updatedAt = Instant.now();
@@ -138,6 +146,10 @@ public final class Product {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     public Money getPrice() {

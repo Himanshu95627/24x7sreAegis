@@ -15,6 +15,9 @@ public interface PaymentProvider {
             PaymentProviderOutcome outcome
     );
 
+    /** Looks up the real result of an authorization that timed out. */
+    AuthorizationResult lookupAuthorization(UUID paymentId);
+
     void capture(String providerReference);
 
     void refund(String providerReference);

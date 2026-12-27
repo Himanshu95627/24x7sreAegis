@@ -2,6 +2,7 @@ package aegis.sre.bff.resource.controller;
 
 import aegis.sre.bff.core.AegisBffService;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -76,6 +77,18 @@ public class BffController {
         return bffService.getOrderItems(id);
     }
 
+    @PostMapping("/orders/{id}/payments")
+    public JsonNode payOrder(
+            @PathVariable UUID id,
+            @RequestBody(required = false) JsonNode request) {
+        return bffService.payOrder(
+                id,
+                request == null
+                        ? JsonNodeFactory.instance.objectNode()
+                        : request
+        );
+    }
+
     @PostMapping("/orders/{id}/cancel")
     public JsonNode cancelOrder(@PathVariable UUID id) {
         return bffService.cancelOrder(id);
@@ -85,19 +98,12 @@ public class BffController {
 
     @PostMapping("/payments")
     public ResponseEntity<JsonNode> createPayment(
-            @RequestHeader(
-                    value = "Idempotency-Key",
-                    required = false
-            ) String idempotencyKey,
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
             @RequestBody JsonNode request) {
-
-        String key = (idempotencyKey == null || idempotencyKey.isBlank())
-                ? UUID.randomUUID().toString()
-                : idempotencyKey;
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(bffService.createPayment(request, key));
+                .body(bffService.createPayment(request, idempotencyKey));
     }
 
     @GetMapping("/payments/{id}")

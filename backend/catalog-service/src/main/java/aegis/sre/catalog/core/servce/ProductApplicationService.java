@@ -35,6 +35,7 @@ public class ProductApplicationService {
         Product product = Product.create(
                 command.name(),
                 command.description(),
+                command.imageUrl(),
                 Money.of(
                         command.price(),
                         command.currency()
@@ -111,6 +112,7 @@ public class ProductApplicationService {
         product.update(
                 command.name(),
                 command.description(),
+                command.imageUrl(),
                 Money.of(
                         command.price(),
                         command.currency()

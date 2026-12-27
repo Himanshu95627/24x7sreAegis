@@ -5,6 +5,11 @@ server:
 spring:
   application:
     name: orders-bff
+  http:
+    client:
+      connect-timeout: 1s
+      # Paying an order makes several downstream calls, so allow more than their 3s.
+      read-timeout: 12s
 
 aegis:
   services:
@@ -22,12 +27,14 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       probes:
         enabled: true
 
 logging:
+  pattern:
+    level: "traceId=%mdc{traceId:-} spanId=%mdc{spanId:-} %5p"
   level:
-    aegis.sre.ordersbff: INFO
+    aegis.sre.bff: INFO

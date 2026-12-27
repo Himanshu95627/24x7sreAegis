@@ -80,10 +80,16 @@ services:
       DB_USERNAME: aegis
       DB_PASSWORD: aegis
       SERVER_PORT: 8083
+      CATALOG_SERVICE_URL: http://catalog-service:8081
+      PAYMENTS_SERVICE_URL: http://payment-service:8082
     ports:
       - "8083:8083"
     depends_on:
       postgres:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      payment-service:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8083/actuator/health || exit 1"]
@@ -91,6 +97,51 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+    restart: unless-stopped
+
+  orders-bff:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: bff
+    container_name: aegis-bff
+    environment:
+      SERVER_PORT: 8084
+      CATALOG_SERVICE_URL: http://catalog-service:8081
+      ORDERS_SERVICE_URL: http://order-service:8083
+      PAYMENTS_SERVICE_URL: http://payment-service:8082
+    ports:
+      - "8084:8084"
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8084/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: aegis-frontend
+    ports:
+      # The BFF only accepts browser requests from http://localhost:5173
+      - "5173:80"
+    depends_on:
+      orders-bff:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:
