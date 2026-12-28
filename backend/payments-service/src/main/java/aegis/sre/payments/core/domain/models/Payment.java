@@ -6,6 +6,7 @@ import aegis.sre.payments.core.domain.exceptions.InvalidPaymentStateException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -159,8 +160,26 @@ public final class Payment {
 
         attempt.markTimeout(reason);
 
-        this.status = PaymentStatus.FAILED;
+        // The provider may have authorized it, so it must be reconciled, not retried.
+        this.status = PaymentStatus.UNKNOWN;
         this.updatedAt = Instant.now();
+    }
+
+    /** Returns a timed-out authorization to in-progress so it can be settled. */
+    public PaymentAttempt startReconciliation() {
+        if (status != PaymentStatus.UNKNOWN) {
+            throw new InvalidPaymentStateException(
+                    "Payment cannot be reconciled from state " + status
+            );
+        }
+        status = PaymentStatus.AUTHORIZATION_IN_PROGRESS;
+        updatedAt = Instant.now();
+        return attempts.stream()
+                .filter(a -> a.getStatus() == PaymentAttemptStatus.TIMEOUT)
+                .max(Comparator.comparing(PaymentAttempt::getCreatedAt))
+                .orElseThrow(() -> new InvalidPaymentStateException(
+                        "Payment has no timed-out attempt to reconcile"
+                ));
     }
 
     public void startCapture() {

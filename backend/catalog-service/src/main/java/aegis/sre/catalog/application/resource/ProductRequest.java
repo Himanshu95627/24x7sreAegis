@@ -15,6 +15,9 @@ public record ProductRequest(
         @Size(max = 5000, message = "Description cannot exceed 5000 characters")
         String description,
 
+        @Size(max = 500, message = "Image URL cannot exceed 500 characters")
+        String imageUrl,
+
         @NotNull(message = "Price is required")
         @DecimalMin(
                 value = "0.00",
@@ -36,7 +39,7 @@ public record ProductRequest(
 ) {
         public CreateProductCommand toCreateProductCommand(ProductRequest request){
                 return new CreateProductCommand(
-                        request.name(), request.description(), request.price(),request.currency(), request.stock()
+                        request.name(), request.description(), request.imageUrl(), request.price(),request.currency(), request.stock()
                 );
         }
 }

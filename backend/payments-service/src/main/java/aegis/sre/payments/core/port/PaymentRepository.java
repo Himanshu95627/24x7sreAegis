@@ -12,6 +12,9 @@ public interface PaymentRepository {
 
     Optional<Payment> findById(UUID id);
 
+    /** Locks the payment so concurrent requests cannot charge it twice. */
+    Optional<Payment> findByIdForUpdate(UUID id);
+
     Optional<Payment> findByIdempotencyKey(
             String idempotencyKey
     );

@@ -3,6 +3,7 @@ package aegis.sre.orders.core;
 
 import aegis.sre.orders.core.domain.models.Order;
 import aegis.sre.orders.core.domain.models.OrderItem;
+import aegis.sre.orders.core.domain.models.OrderStatus;
 import aegis.sre.orders.core.port.OrderRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,6 +57,9 @@ public class OrderApplicationService {
     public Order cancelOrder(UUID orderId) {
         Order order = getOrder(orderId);
 
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            return order;
+        }
         order.cancel();
 
         Order savedOrder = orderRepository.save(order);
@@ -66,6 +70,52 @@ public class OrderApplicationService {
                 savedOrder.getStatus()
         );
 
+        return savedOrder;
+    }
+
+    /** Safe to repeat: an order already awaiting payment is returned as is. */
+    @Transactional
+    public Order beginPayment(UUID orderId) {
+        Order order = getOrder(orderId);
+        if (order.getStatus() == OrderStatus.PENDING_PAYMENT
+                || order.getStatus() == OrderStatus.CONFIRMED) {
+            return order;
+        }
+        order.markPendingPayment();
+        return saveStatus(order);
+    }
+
+    /** Money has been taken, so a concurrent failure report must not win. */
+    @Transactional
+    public Order confirmPaid(UUID orderId) {
+        Order order = getOrder(orderId);
+        if (order.getStatus() == OrderStatus.CONFIRMED) {
+            return order;
+        }
+        if (order.getStatus() == OrderStatus.PAYMENT_FAILED) {
+            order.markPendingPayment();
+        }
+        order.confirm();
+        return saveStatus(order);
+    }
+
+    @Transactional
+    public Order markPaymentFailed(UUID orderId) {
+        Order order = getOrder(orderId);
+        if (order.getStatus() == OrderStatus.PAYMENT_FAILED) {
+            return order;
+        }
+        order.markPaymentFailed();
+        return saveStatus(order);
+    }
+
+    private Order saveStatus(Order order) {
+        Order savedOrder = orderRepository.save(order);
+        log.info(
+                "event=ORDER_STATUS_CHANGED orderId={} status={}",
+                savedOrder.getId(),
+                savedOrder.getStatus()
+        );
         return savedOrder;
     }
 

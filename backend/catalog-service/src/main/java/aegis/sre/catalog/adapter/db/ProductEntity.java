@@ -21,6 +21,9 @@ public class ProductEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal price;
 
@@ -44,6 +47,7 @@ public class ProductEntity {
             UUID id,
             String name,
             String description,
+            String imageUrl,
             BigDecimal price,
             Currency currency,
             int stock,
@@ -53,6 +57,7 @@ public class ProductEntity {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.imageUrl = imageUrl;
         this.price = price;
         this.currency = currency;
         this.stock = stock;
@@ -70,6 +75,10 @@ public class ProductEntity {
 
     public String getDescription() {
         return description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     public BigDecimal getPrice() {

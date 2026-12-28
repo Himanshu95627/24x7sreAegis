@@ -42,12 +42,6 @@ public class PaymentRepositoryAdapter
 
         paymentRepository.save(entity);
 
-        attemptRepository.deleteAll(
-                attemptRepository.findByPaymentId(
-                        payment.getId()
-                )
-        );
-
         payment.getAttempts()
                 .forEach(attempt ->
                         attemptRepository.save(
@@ -89,6 +83,13 @@ public class PaymentRepositoryAdapter
 
         return paymentRepository
                 .findById(id)
+                .map(this::toDomain);
+    }
+
+    @Override
+    public Optional<Payment> findByIdForUpdate(UUID id) {
+        return paymentRepository
+                .findByIdForUpdate(id)
                 .map(this::toDomain);
     }
 

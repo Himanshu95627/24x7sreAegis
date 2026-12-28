@@ -39,6 +39,14 @@ public class OrdersClient {
                 .body(JsonNode.class);
     }
 
+    public JsonNode payOrder(UUID orderId, JsonNode request) {
+        return client.post()
+                .uri("/api/v1/orders/{id}/payments", orderId)
+                .body(request)
+                .retrieve()
+                .body(JsonNode.class);
+    }
+
     public JsonNode cancelOrder(UUID orderId) {
         return client.post()
                 .uri("/api/v1/orders/{id}/cancel", orderId)

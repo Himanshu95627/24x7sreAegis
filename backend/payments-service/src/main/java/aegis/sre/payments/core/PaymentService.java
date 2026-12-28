@@ -49,9 +49,9 @@ public class PaymentService {
 
             Payment existingPayment = existing.get();
 
-            if (!existingPayment
-                    .getOrderId()
-                    .equals(command.orderId())) {
+            Money requested = Money.of(command.amount(), command.currency());
+            if (!existingPayment.getOrderId().equals(command.orderId())
+                    || !existingPayment.getAmount().equals(requested)) {
 
                 throw new IdempotencyConflictException(
                         "Idempotency key already belongs to another payment"
@@ -108,7 +108,7 @@ public class PaymentService {
             AuthorizePaymentCommand command
     ) {
 
-        Payment payment = findPayment(paymentId);
+        Payment payment = findPaymentForUpdate(paymentId);
 
         PaymentAttempt attempt =
                 payment.startAuthorization(
@@ -186,11 +186,36 @@ public class PaymentService {
         return PaymentResult.from(payment);
     }
 
+    public PaymentResult reconcilePayment(UUID paymentId) {
+        Payment payment = findPaymentForUpdate(paymentId);
+        PaymentAttempt attempt = payment.startReconciliation();
+
+        PaymentProvider.AuthorizationResult result =
+                paymentProvider.lookupAuthorization(paymentId);
+
+        if (result.timeout()) {
+            payment.authorizationTimedOut(attempt, result.failureReason());
+        } else if (result.successful()) {
+            payment.authorize(attempt, result.providerReference());
+        } else {
+            payment.authorizationFailed(attempt, result.failureReason());
+        }
+        paymentRepository.save(payment);
+
+        log.info(
+                "event=PAYMENT_RECONCILED paymentId={} attemptId={} status={}",
+                paymentId,
+                attempt.getId(),
+                payment.getStatus()
+        );
+        return PaymentResult.from(payment);
+    }
+
     public PaymentResult capturePayment(
             UUID paymentId
     ) {
 
-        Payment payment = findPayment(paymentId);
+        Payment payment = findPaymentForUpdate(paymentId);
 
         payment.startCapture();
 
@@ -222,7 +247,7 @@ public class PaymentService {
             UUID paymentId
     ) {
 
-        Payment payment = findPayment(paymentId);
+        Payment payment = findPaymentForUpdate(paymentId);
 
         payment.startRefund();
 
@@ -251,19 +276,19 @@ public class PaymentService {
     }
 
     private Payment findPayment(UUID paymentId) {
-
         return paymentRepository
                 .findById(paymentId)
-                .orElseThrow(() -> {
+                .orElseThrow(() -> notFound(paymentId));
+    }
 
-                    log.warn(
-                            "event=PAYMENT_NOT_FOUND paymentId={}",
-                            paymentId
-                    );
+    private Payment findPaymentForUpdate(UUID paymentId) {
+        return paymentRepository
+                .findByIdForUpdate(paymentId)
+                .orElseThrow(() -> notFound(paymentId));
+    }
 
-                    return new PaymentNotFoundException(
-                            paymentId
-                    );
-                });
+    private PaymentNotFoundException notFound(UUID paymentId) {
+        log.warn("event=PAYMENT_NOT_FOUND paymentId={}", paymentId);
+        return new PaymentNotFoundException(paymentId);
     }
 }

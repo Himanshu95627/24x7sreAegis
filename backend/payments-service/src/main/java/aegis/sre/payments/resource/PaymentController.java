@@ -77,6 +77,15 @@ public class PaymentController {
         return PaymentResponse.from(result);
     }
 
+    @PostMapping("/{paymentId}/reconcile")
+    public PaymentResponse reconcile(
+            @PathVariable UUID paymentId
+    ) {
+        return PaymentResponse.from(
+                paymentService.reconcilePayment(paymentId)
+        );
+    }
+
     @PostMapping("/{paymentId}/capture")
     public PaymentResponse capture(
             @PathVariable UUID paymentId
