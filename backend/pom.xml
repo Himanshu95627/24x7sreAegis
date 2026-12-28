@@ -19,6 +19,7 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>telemetry</module>
         <module>catalog-service</module>
         <module>payments-service</module>
         <module>orders-service</module>
