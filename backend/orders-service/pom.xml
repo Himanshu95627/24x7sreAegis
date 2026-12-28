@@ -17,6 +17,13 @@
     <description>Aegis Order Service</description>
 
     <dependencies>
+        <!-- Sends logs and traces to the OpenTelemetry Collector -->
+        <dependency>
+            <groupId>aegis.sre</groupId>
+            <artifactId>telemetry</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

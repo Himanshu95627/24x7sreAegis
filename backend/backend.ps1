@@ -34,6 +34,7 @@ function Start-Stack {
     Invoke-Compose (@("up", "-d", "--wait") + $Options)
     Invoke-Compose @("ps")
     Write-Host "Aegis Store is ready: http://localhost:5173" -ForegroundColor Green
+    Write-Host "Logs and traces:      http://localhost:3000" -ForegroundColor Green
 }
 
 switch ($Action) {

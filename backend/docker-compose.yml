@@ -1,6 +1,12 @@
 
 name: aegis
 
+# Added to every Java service. If the collector is down the shop still works.
+x-telemetry: &telemetry
+  MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+  MANAGEMENT_OTLP_LOGGING_ENDPOINT: http://otel-collector:4318/v1/logs
+  MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+
 services:
 
   postgres:
@@ -28,6 +34,7 @@ services:
       target: catalog
     container_name: aegis-catalog
     environment:
+      <<: *telemetry
       DB_URL: jdbc:postgresql://postgres:5432/aegis
       DB_USERNAME: aegis
       DB_PASSWORD: aegis
@@ -52,6 +59,7 @@ services:
       target: payments
     container_name: aegis-payments
     environment:
+      <<: *telemetry
       DB_URL: jdbc:postgresql://postgres:5432/aegis
       DB_USERNAME: aegis
       DB_PASSWORD: aegis
@@ -76,6 +84,7 @@ services:
       target: orders
     container_name: aegis-orders
     environment:
+      <<: *telemetry
       DB_URL: jdbc:postgresql://postgres:5432/aegis
       DB_USERNAME: aegis
       DB_PASSWORD: aegis
@@ -106,6 +115,7 @@ services:
       target: bff
     container_name: aegis-bff
     environment:
+      <<: *telemetry
       SERVER_PORT: 8084
       CATALOG_SERVICE_URL: http://catalog-service:8081
       ORDERS_SERVICE_URL: http://order-service:8083
@@ -144,5 +154,70 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Logs and traces: services -> collector -> Loki (logs) and Tempo (traces) -> Grafana
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    container_name: aegis-otel-collector
+    command: ["--config=/etc/otel-collector.yaml"]
+    volumes:
+      - ./monitoring/otel-collector.yaml:/etc/otel-collector.yaml:ro
+    depends_on:
+      - loki
+      - tempo
+    mem_limit: 256m
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: aegis-loki
+    command: ["-config.file=/etc/loki/aegis.yaml"]
+    volumes:
+      - ./monitoring/loki.yaml:/etc/loki/aegis.yaml:ro
+      - aegis-loki-data:/loki
+    mem_limit: 384m
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:3.1.2
+    container_name: aegis-tempo
+    command: ["-target=all", "-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./monitoring/tempo.yaml:/etc/tempo.yaml:ro
+      - aegis-tempo-data:/var/tempo
+    mem_limit: 512m
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    container_name: aegis-grafana
+    environment:
+      # No login, so the port is open on this computer only
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/logs-and-traces.json
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - aegis-grafana-data:/var/lib/grafana
+    depends_on:
+      - loki
+      - tempo
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/health || wget -q -O /dev/null http://localhost:3000/api/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    mem_limit: 512m
+    restart: unless-stopped
+
 volumes:
   aegis-postgres-data:
+  aegis-loki-data:
+  aegis-tempo-data:
+  aegis-grafana-data:
